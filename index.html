@@ -452,7 +452,7 @@
         <div class="step">
           <div class="step-num">02</div>
           <b>Escolha a fonte</b>
-          <p>Doze dom&iacute;nios, um mesmo padr&atilde;o de comando. Instale s&oacute; o que vai usar.</p>
+          <p><!-- registro:inicio n-fontes -->12<!-- registro:fim n-fontes --> dom&iacute;nios, um mesmo padr&atilde;o de comando. Instale s&oacute; o que vai usar.</p>
         </div>
         <div class="step">
           <div class="step-num">03</div>
@@ -477,28 +477,26 @@
     <div class="wrap">
       <h2>Do download ao DataFrame</h2>
       <p class="lead">Fluxo completo com o INMET: baixa, tratamento e exporta&ccedil;&atilde;o direta para Parquet &mdash; pronto para an&aacute;lise.</p>
-      <pre class="code"><span class="cmt"># Baixa 5 anos do BDMEP em paralelo…</span>
-<span class="cmd">inmet-fetcher sync</span> <span class="arg">2020:2024 -o ./dados --workers 4</span>
-
-<span class="cmt"># …e exporta unificado em Parquet (snake_case, datetime nativo)</span>
-<span class="cmd">inmet-fetcher read</span> <span class="arg">-o ./dados --uf SP,RJ --save-as sudeste.parquet</span></pre>
-      <pre class="code"><span class="cmt"># sudeste.parquet</span>
+      <pre class="code"><span class="cmt"># Baixa o BDMEP (um ZIP por ano) e converte para Parquet por ano</span>
+<span class="cmt"># (a conversão pede o extra: quantilica install inmet --extra analysis)</span>
+<span class="cmd">inmet-fetcher pipeline</span> <span class="arg">bdmep -o ./dados --lake ./lake</span></pre>
+      <pre class="code"><span class="cmt"># lake/inmet/bdmep/ano=&lt;ano&gt;/…</span>
 <span class="cmd">import polars as pl
 
-df = pl.read_parquet("sudeste.parquet")
-print(df.group_by("uf").len())</span></pre>
+df = pl.scan_parquet("lake/inmet/bdmep/**/*.parquet")
+print(df.group_by("sigla_uf").len().collect())</span></pre>
       <p class="fontes-nota">Retry autom&aacute;tico, verifica&ccedil;&atilde;o de integridade e manifestos de proveni&ecirc;ncia acontecem em todas as etapas &mdash; sem configura&ccedil;&atilde;o extra.</p>
     </div>
   </section>
 
   <section id="fontes">
     <div class="wrap">
-      <h2>Doze fontes, um único padr&atilde;o</h2>
+      <h2><!-- registro:inicio n-fontes -->12<!-- registro:fim n-fontes --> fontes, um único padr&atilde;o</h2>
       <p class="lead">Mesma CLI, mesma estrutura de sa&iacute;da, mesma proveni&ecirc;ncia &mdash; troque de dom&iacute;nio sem reaprender a ferramenta.</p>
       <div class="fontes">
         <!-- registro:inicio cartoes -->
         <a class="fonte" href="https://docs.quantilica.com/fontes/bcb/bcb-sgs-fetcher/"><b>Banco Central <code>bcb-sgs</code></b><span>Séries temporais do SGS</span></a>
-        <a class="fonte" href="https://docs.quantilica.com/fontes/ibge/ibge-sidra-fetcher/"><b>IBGE SIDRA <code>ibge-sidra</code> <small>em breve na CLI</small></b><span>Macroeconomia e preços</span></a>
+        <a class="fonte" href="https://docs.quantilica.com/fontes/ibge/ibge-sidra-fetcher/"><b>IBGE SIDRA <code>ibge-sidra</code></b><span>Macroeconomia e preços</span></a>
         <a class="fonte" href="https://docs.quantilica.com/fontes/saude/datasus-fetcher/"><b>DATASUS <code>datasus</code></b><span>Microdados de saúde pública</span></a>
         <a class="fonte" href="https://docs.quantilica.com/fontes/clima/inmet-fetcher/"><b>INMET <code>inmet</code></b><span>Clima por estação (BDMEP)</span></a>
         <a class="fonte" href="https://docs.quantilica.com/fontes/comex/comex-fetcher/"><b>Comex Stat <code>comex</code></b><span>Comércio exterior</span></a>
@@ -507,8 +505,8 @@ print(df.group_by("uf").len())</span></pre>
         <a class="fonte" href="https://docs.quantilica.com/fontes/tesouro/tesouro-direto-fetcher/"><b>Tesouro Direto <code>td</code></b><span>Títulos públicos</span></a>
         <a class="fonte" href="https://docs.quantilica.com/fontes/petroleo/anp-fetcher/"><b>ANP <code>anp</code></b><span>Petróleo, gás e biocombustíveis</span></a>
         <a class="fonte" href="https://docs.quantilica.com/fontes/aviacao/anac-fetcher/"><b>ANAC <code>anac</code></b><span>Aviação civil</span></a>
-        <a class="fonte" href="https://docs.quantilica.com/fontes/educacao/inep-fetcher/"><b>INEP <code>inep</code> <small>em breve na CLI</small></b><span>Educação — ENEM e Censo Escolar</span></a>
-        <a class="fonte" href="https://docs.quantilica.com/fontes/empresas/rfb-cnpj-fetcher/"><b>Receita Federal <code>rfb-cnpj</code> <small>em breve na CLI</small></b><span>CNPJ de empresas</span></a>
+        <a class="fonte" href="https://docs.quantilica.com/fontes/educacao/inep-fetcher/"><b>INEP <code>inep</code></b><span>Educação — ENEM e Censo Escolar</span></a>
+        <a class="fonte" href="https://docs.quantilica.com/fontes/empresas/rfb-cnpj-fetcher/"><b>Receita Federal <code>rfb-cnpj</code></b><span>CNPJ de empresas</span></a>
         <!-- registro:fim cartoes -->
       </div>
       <p class="fontes-nota">&Acirc;ncoras no PyPI: <code>quantilica-cli</code> e <code>quantilica-core</code> (<code>pip install</code>). Tamb&eacute;m no &iacute;ndice pr&oacute;prio: <code>quantilica-analytics</code>. Em breve: <code>quantilica-catalog</code>.</p>

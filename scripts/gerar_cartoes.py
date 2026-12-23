@@ -8,6 +8,8 @@ O bloco entre os marcadores
 lista os fetchers com `vitrine`: o link vai direto à página do coletor no site de
 documentação (`docs_pasta` e `distribution`) e o código da CLI vem de
 `entry_point`. Os textos curados ficam em scripts/destaques.toml, fora do bloco.
+Os trechos entre `<!-- registro:inicio n-fontes -->` e `<!-- registro:fim n-fontes -->`
+(na mesma linha, em qualquer ponto da página) levam o número de fontes de vitrine.
 As chaves do destaques.toml valem pelo id, por um apelido (`aliases`) ou por um id
 anterior (`historico`) do fetcher: um fetcher de vitrine renomeado não perde o
 destaque, e o arquivo pode ser atualizado depois, sem pressa.
@@ -36,6 +38,9 @@ BLOCO = re.compile(
     r"(?P<corpo>.*?)"
     r"(?P<fim>[ \t]*<!-- registro:fim cartoes -->\n)",
     re.S,
+)
+CONTAGEM = re.compile(
+    r"(<!-- registro:inicio n-fontes -->)(.*?)(<!-- registro:fim n-fontes -->)"
 )
 
 
@@ -113,11 +118,13 @@ def aplica(texto: str, fetchers: list[dict], destaques: dict) -> str:
             "index.html: marcadores `registro:inicio cartoes` não encontrados"
         )
     recuo = re.match(r"[ \t]*", m["ini"]).group()
-    return (
+    texto = (
         texto[: m.start("corpo")]
         + gera(fetchers, destaques, recuo)
         + texto[m.end("corpo") :]
     )
+    n_fontes = sum(1 for f in fetchers if f.get("vitrine"))
+    return CONTAGEM.sub(lambda c: f"{c[1]}{n_fontes}{c[3]}", texto)
 
 
 def main(argv: list[str]) -> int:

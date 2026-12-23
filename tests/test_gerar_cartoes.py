@@ -79,3 +79,36 @@ def test_chave_que_nao_e_vitrine_avisa_e_nao_gera(capsys):
 def test_apelido_de_um_fetcher_nao_rouba_o_id_de_outro():
     fs = [f("a-x", aliases=["b-y"]), f("b-y")]
     assert list(gc.resolve_destaques(fs, {"b-y": {"titulo": "B"}})) == ["b-y"]
+
+
+INI, FIM = "<!-- registro:inicio n-fontes -->", "<!-- registro:fim n-fontes -->"
+PAGINA = (
+    f"<h2>{INI}99{FIM} fontes</h2>\n"
+    f"<p>{INI}99{FIM} domínios</p>\n"
+    "  <!-- registro:inicio cartoes -->\n"
+    "  velho\n"
+    "  <!-- registro:fim cartoes -->\n"
+)
+
+
+def test_contagem_de_fontes_vem_do_registro_e_nao_conta_o_que_nao_e_vitrine():
+    fs = [f("a-x"), f("b-y"), f("c-z", vitrine=False)]
+    out = gc.aplica(PAGINA, fs, {})
+    assert out.count(f"{INI}2{FIM}") == 2
+    assert "99" not in out
+    assert out.count('class="fonte"') == 2
+
+
+def test_contagem_acompanha_o_registro_e_aplicar_de_novo_nao_muda_nada():
+    fs = [f("a-x"), f("b-y"), f("c-z")]
+    uma_vez = gc.aplica(PAGINA, fs, {})
+    assert f"{INI}3{FIM} fontes" in uma_vez
+    assert gc.aplica(uma_vez, fs, {}) == uma_vez
+
+
+def test_index_real_tem_a_contagem_igual_ao_numero_de_cartoes():
+    texto = gc.INDEX.read_text(encoding="utf-8")
+    numeros = gc.CONTAGEM.findall(texto)
+    assert numeros, "index.html sem marcador de contagem de fontes"
+    cartoes = gc.BLOCO.search(texto)["corpo"].count('class="fonte"')
+    assert {n[1] for n in numeros} == {str(cartoes)}

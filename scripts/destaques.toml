@@ -14,7 +14,6 @@ texto = "Séries temporais do SGS"
 [ibge-sidra]
 titulo = "IBGE SIDRA"
 texto = "Macroeconomia e preços"
-em_breve_cli = true
 
 [datasus]
 titulo = "DATASUS"
@@ -51,9 +50,7 @@ texto = "Aviação civil"
 [inep]
 titulo = "INEP"
 texto = "Educação — ENEM e Censo Escolar"
-em_breve_cli = true
 
 [rfb-cnpj]
 titulo = "Receita Federal"
 texto = "CNPJ de empresas"
-em_breve_cli = true
