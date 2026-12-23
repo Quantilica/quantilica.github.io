@@ -870,7 +870,7 @@ print(df.group_by("sigla_uf").len().collect())</pre>
         if (!Array.isArray(items) || !items.length) return;
         const fmt = iso => {
           const d = new Date(iso + 'T00:00:00Z');
-          return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+          return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
         };
         items.forEach(it => {
           const a = document.createElement('a');
@@ -887,7 +887,7 @@ print(df.group_by("sigla_uf").len().collect())</pre>
           a.append(code, b, span);
           wrap.appendChild(a);
         });
-        section.style.display = '';
+        section.classList.remove('hidden-until-data');
       })
       .catch(() => {});
   })();
